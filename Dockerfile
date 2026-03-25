@@ -31,13 +31,16 @@ COPY . .
 RUN mkdir -p staticfiles media \
     && chown -R appuser:appuser /app
 
-# Copy entrypoint
+# Copy entrypoints
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY docker/railway-entrypoint.sh /railway-entrypoint.sh
+RUN chmod +x /entrypoint.sh /railway-entrypoint.sh
 
 USER appuser
 
-EXPOSE 8000
+# Railway sets PORT dynamically; default to 8000 for local use
+ENV PORT=8000
+EXPOSE ${PORT}
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["uvicorn", "horilla.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
